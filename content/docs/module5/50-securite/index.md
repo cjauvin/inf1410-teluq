@@ -223,8 +223,8 @@ standard est le **jeton CSRF** (*CSRF token*). Le principe : le serveur génère
 un jeton aléatoire unique pour chaque session et l'inclut comme champ caché
 dans le HTML du formulaire. À la soumission, le serveur vérifie que le jeton
 reçu correspond à celui qu'il a émis. Puisque l'attaquant ne peut pas lire les
-pages du site cible (la *same-origin policy* du navigateur l'en empêche), il ne
-peut pas deviner le jeton. En Flask, l'extension Flask-WTF intègre cette
+pages du site cible (la [politique de même origine]({{< relref "/docs/module3/20-apis/index.md#appeler-une-api-depuis-le-navigateur--cors" >}})
+du navigateur l'en empêche), il ne peut pas deviner le jeton. En Flask, l'extension Flask-WTF intègre cette
 protection. Côté serveur, on définit le formulaire et sa validation :
 
 ```python
@@ -262,6 +262,20 @@ provient du formulaire invisible sur `evil.com`, elle n'inclura pas ce jeton, et
 le serveur la rejettera avec une erreur 400. Encore une fois, le même schéma se
 répète : la protection est intégrée dans le framework, et le développeur en
 bénéficie sans effort supplémentaire à condition d'utiliser les bons outils.
+
+On croit souvent que CORS protège contre ce genre d'attaque, et la confusion est
+tenace. La section sur [CORS]({{< relref
+"/docs/module3/20-apis/index.md#appeler-une-api-depuis-le-navigateur--cors" >}})
+l'a montré avec une API réelle&nbsp;: la politique de même origine empêche une
+page de lire la réponse d'une autre origine, mais pas d'y envoyer une requête
+simple. Or le formulaire invisible d'`evil.com` en est justement une. Le
+navigateur l'envoie donc, avec les cookies de la victime, quelle que soit la
+configuration CORS de `banque.com`. CORS ne fait qu'assouplir la règle de
+lecture, et une configuration trop généreuse peut même aggraver les choses.
+C'est le cas du joker de Starlette, qui accorde à n'importe quel site le droit
+de lire les réponses authentifiées. Le jeton CSRF reste donc nécessaire, et les
+deux mécanismes se complètent. La politique de même origine garde le jeton
+secret, et le jeton empêche la requête forgée d'aboutir.
 
 {{< image src="csrf.png" alt="" title="" loading="lazy" >}}
 

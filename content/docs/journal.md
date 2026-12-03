@@ -32,6 +32,23 @@ de votre inscription qui fait foi.
 
 {{% /hint %}}
 
+## 3 décembre 2026
+
+### Ajouté
+
+- [Les APIs]({{< relref "/docs/module3/20-apis/index.md#appeler-une-api-depuis-le-navigateur--cors" >}})&nbsp;:
+  une section sur CORS, l'erreur que rencontre presque toute application dont
+  le front-end et l'API ne sont pas servis depuis la même origine. On y voit la
+  politique de même origine, son histoire, de Netscape à JSONP puis à CORS, la
+  correction avec FastAPI, la requête préliminaire, les pièges du joker et la
+  solution du proxy, avec un exemple exécuté et un diagramme.
+
+### Modifié
+
+- [Sécurité]({{< relref "/docs/module5/50-securite/index.md#cross-site-request-forgery-csrf" >}})&nbsp;:
+  la section sur le CSRF explique pourquoi CORS n'en protège pas, et renvoie à
+  la nouvelle section.
+
 ## 14 novembre 2026
 
 ### Ajouté

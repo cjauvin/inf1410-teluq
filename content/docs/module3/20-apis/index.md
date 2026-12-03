@@ -393,6 +393,161 @@ Pour gRPC, le fichier `.proto` joue exactement le même rôle : il décrit les s
 
 Ce qui relie ces trois approches, c'est l'idée que le schéma est la **source unique de vérité** du contrat d'API. Au lieu de maintenir séparément une documentation (qui finit par diverger du code), un schéma de validation (qui finit par être incomplet), et du code de sérialisation (qui finit par avoir des cas particuliers non documentés), tout découle d'une seule source. C'est le principe DRY poussé à son expression la plus naturelle dans le contexte des APIs. Et c'est exactement la même logique qu'on a vue dans la section sur les données, quand on a parlé de la notion de schéma comme pont entre les types en programmation, les schémas de bases de données, et les formats de sérialisation. L'API est un point de jonction où toutes ces dimensions se rencontrent.
 
+## Appeler une API depuis le navigateur : CORS
+
+Tous les exemples de cette page ont interrogé l'API avec `curl`. Dans une vraie application web, pourtant, c'est le plus souvent du code JavaScript, exécuté dans le navigateur, qui appelle l'API. Supposons qu'on écrive une petite page qui affiche les livres de l'API FastAPI vue plus haut. Pendant le développement, on la sert depuis un autre port que l'API, comme le font par défaut la plupart des outils de front-end. Vite, par exemple, utilise le port 5173.
+
+```html
+<!-- front/index.html -->
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<title>Ma bibliothèque</title>
+<ul id="livres"></ul>
+<script>
+fetch("http://localhost:8000/books")
+  .then(reponse => reponse.json())
+  .then(livres => {
+    for (const livre of Object.values(livres)) {
+      const li = document.createElement("li");
+      li.textContent = `${livre.title} (${livre.year})`;
+      document.getElementById("livres").append(li);
+    }
+  });
+</script>
+</html>
+```
+
+```shell
+# Dans un premier terminal, l'API sur le port 8000
+$ uv run --with fastapi --with uvicorn uvicorn main:app --port 8000
+
+# Dans un second terminal, la page sur le port 5173
+$ cd front
+$ python -m http.server 5173
+```
+
+La page reste vide. La console du navigateur, ouverte avec F12, en donne la raison&nbsp;:
+
+```text
+Access to fetch at 'http://localhost:8000/books' from origin 'http://localhost:5173'
+has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present
+on the requested resource.
+```
+
+Le message parle d'une **origine**. Pour le navigateur, l'origine d'une page combine trois éléments de son adresse, le schéma (`http` ou `https`), le nom d'hôte et le port. Il suffit qu'un seul diffère pour que deux adresses appartiennent à des origines différentes. Ici, la page vient de `http://localhost:5173` et l'API de `http://localhost:8000`. Le schéma et l'hôte sont les mêmes, mais pas le port, ce qui fait deux origines. Or le navigateur applique une règle presque aussi vieille que JavaScript lui-même, la **politique de même origine** (*same-origin policy*). Un script chargé par une page ne peut pas lire les réponses venues d'une autre origine. Elle apparaît dans Netscape Navigator 2.02, en 1995, peu après que la version 2.0 eut introduit JavaScript. Le danger qu'elle écarte est facile à imaginer. Sans elle, n'importe quelle page ouverte dans un onglet pourrait envoyer une requête à AccèsD, le site de Desjardins, que le navigateur accompagnerait des cookies de l'utilisateur, puis lire le relevé de compte qui revient.
+
+Le message de la console laisse pourtant croire une chose fausse, à savoir que la requête n'a jamais atteint l'API. Il suffit de regarder le terminal du serveur&nbsp;:
+
+```shell
+INFO:     127.0.0.1:58662 - "GET /books HTTP/1.1" 200 OK
+```
+
+La requête est bien partie, et le serveur l'a traitée sans broncher. C'est le navigateur qui, en recevant la réponse, a refusé de la remettre au script. La politique de même origine bloque la lecture d'une réponse, et non l'envoi de la requête, du moins pour une requête simple comme celle-ci. On verra plus loin une exception. Il en découle deux conséquences qu'on oublie facilement. D'abord, cette protection est celle de l'utilisateur, pas celle du serveur. Un client qui n'est pas un navigateur n'applique aucune de ces règles, et `curl` reçoit les livres même s'il prétend venir d'une autre origine&nbsp;:
+
+```shell
+$ curl -i http://localhost:8000/books -H "Origin: http://evil.example"
+HTTP/1.1 200 OK
+content-type: application/json
+
+{"1":{"title":"The Mythical Man-Month","author":"Fred Brooks","year":1975},"2":{...}}
+```
+
+Une API qui doit protéger ses données a donc besoin d'une véritable authentification, et la politique de même origine n'en tient pas lieu. Ensuite, puisque la requête part, une page malveillante peut toujours déclencher une action sur un autre site, même sans en lire le résultat. C'est exactement l'attaque [CSRF]({{< relref "/docs/module5/50-securite/index.md#cross-site-request-forgery-csrf" >}}) qu'étudie le module 5, et c'est pourquoi elle a besoin de sa propre protection, le jeton CSRF.
+
+Pendant plus d'une décennie, cette règle a gêné les développeurs, qui voulaient justement combiner dans une même page des données venues de plusieurs sites. Ils ont fini par y trouver une brèche. La balise `<script src="...">` peut charger un script depuis n'importe quelle origine, sans quoi aucune page ne pourrait utiliser une bibliothèque hébergée ailleurs. Le 5 décembre 2005, Bob Ippolito propose d'en tirer parti sous le nom de **JSONP** (*JSON with Padding*). Plutôt que des données JSON, le serveur renvoie un appel de fonction qui les enveloppe, et la page n'a qu'à définir cette fonction avant d'insérer la balise&nbsp;:
+
+```html
+<script>
+function afficher(livres) { /* ... */ }
+</script>
+<!-- Le serveur répond : afficher({"1": {"title": "The Mythical Man-Month", ...}}) -->
+<script src="https://api.exemple.com/books?callback=afficher"></script>
+```
+
+Le procédé fonctionnait partout. En revanche, il ne permettait que des requêtes GET, et il obligeait la page à exécuter aveuglément le code envoyé par un autre site. La solution propre était pourtant déjà en chantier, et elle venait d'un endroit inattendu. En mars 2004, trois ingénieurs de Tellme Networks, Matt Oshry, Brad Porter et Michael Bodell, avaient proposé pour VoiceXML 2.1, un langage d'applications vocales, un mécanisme par lequel un serveur déclare lui-même quelles origines ont le droit de lire ses réponses. Repris par le W3C, ce mécanisme devient le **CORS** (*Cross-Origin Resource Sharing*, ou partage de ressources entre origines). Firefox l'adopte en 2009, et le W3C en fait une recommandation le 16 janvier 2014. Sa définition vit aujourd'hui dans le standard Fetch du WHATWG, celui-là même qui définit la fonction `fetch` de notre page. La politique de même origine n'a jamais été abolie. CORS est un assouplissement contrôlé, que chaque serveur choisit d'accorder.
+
+Côté FastAPI, accorder cet assouplissement prend quelques lignes. On ajoute à l'application un **middleware**, une couche qui s'intercale entre le serveur et les fonctions de l'API, et qui voit passer chaque requête et chaque réponse. Celui-ci se charge d'ajouter les bons en-têtes&nbsp;:
+
+```python
+# main.py
+from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel
+
+app = FastAPI()
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:5173"],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+# ... le reste de l'API est inchangé
+```
+
+Après un redémarrage du serveur, la page affiche ses deux livres. Toute la différence tient à un seul en-tête, que le serveur ajoute maintenant à sa réponse&nbsp;:
+
+```text
+access-control-allow-origin: http://localhost:5173
+```
+
+Le navigateur compare cette valeur à l'origine de la page. Comme elles sont identiques, il remet la réponse au script. C'est tout le principe de CORS. Le serveur ne bloque rien, il autorise, et c'est le navigateur qui fait respecter sa décision. La liste `allow_origins` nomme les origines de confiance, une par une. En production, on y mettra l'adresse réelle du front-end, par exemple `https://www.monapp.ca`.
+
+Notre page se contente de lire. Ajoutons-lui la création d'un livre, avec une requête POST dont le corps est en JSON&nbsp;:
+
+```javascript
+fetch("http://localhost:8000/books", {
+  method: "POST",
+  headers: {"Content-Type": "application/json"},
+  body: JSON.stringify({title: "Refactoring", author: "Martin Fowler", year: 1999}),
+});
+```
+
+Pour le navigateur, cette requête n'est plus **simple**. Le standard ne laisse partir directement que les GET, les HEAD et les POST dont le corps est d'un type qu'un formulaire HTML peut produire, comme `application/x-www-form-urlencoded`, `multipart/form-data` ou `text/plain`. La raison est historique. Un formulaire pouvait déjà envoyer de telles requêtes vers n'importe quel site, bien avant CORS, et tout serveur devait donc déjà s'en protéger. Une requête qu'aucun formulaire ne sait produire, comme un DELETE ou un POST en JSON, pourrait en revanche surprendre un serveur qui n'a jamais été conçu pour la recevoir d'une autre origine. Le navigateur commence donc par demander la permission, avec une **requête préliminaire** (*preflight*), qui utilise la méthode OPTIONS. Voici ce que voit passer le serveur, d'abord sans le middleware, puis avec lui&nbsp;:
+
+```shell
+# Sans le middleware
+INFO:     127.0.0.1:58750 - "OPTIONS /books HTTP/1.1" 405 Method Not Allowed
+
+# Avec le middleware
+INFO:     127.0.0.1:58761 - "OPTIONS /books HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58761 - "POST /books HTTP/1.1" 201 Created
+```
+
+Sans le middleware, l'API ne sait pas répondre à OPTIONS. Le navigateur s'arrête là, et le POST ne part jamais. C'est l'exception annoncée plus haut&nbsp;: pour une requête qui n'est pas simple, la politique empêche l'envoi, et pas seulement la lecture. C'est aussi à cette requête préliminaire que répondent les deux `"*"` du middleware. Ils autorisent toutes les méthodes et tous les en-têtes, mais seulement pour les origines nommées dans `allow_origins`. Sans eux, FastAPI n'accepte que les GET, et la requête préliminaire du POST échoue.
+
+{{< image src="cors.png" alt="Le navigateur entre le script de la page et l'API. Un GET simple sans CORS est envoyé et traité, mais sa réponse est cachée au script. Un POST en JSON est précédé d'une requête préliminaire OPTIONS, que l'API autorise, puis sa réponse est remise au script." title="" loading="lazy" >}}
+
+Il reste deux pièges à connaître. Le premier est la tentation du joker. Devant une erreur CORS, la réponse la plus répandue sur Internet, et souvent la première que proposera un assistant, consiste à écrire `allow_origins=["*"]`. Pour une API publique dont les données n'ont rien de privé, un service météo par exemple, c'est raisonnable&nbsp;: n'importe quelle page peut les lire, et c'est le but. Mais dès que l'API reconnaît ses utilisateurs par un cookie de session, le joker devient dangereux, et le standard l'a prévu. Le navigateur refuse de remettre au script une réponse authentifiée qui porte `Access-Control-Allow-Origin: *`. Le second piège est plus sournois. Si on combine le joker avec `allow_credentials=True`, Starlette, la bibliothèque sur laquelle FastAPI est construit et d'où vient son middleware, ne répond pas `*`. Il renvoie tout simplement l'origine de la requête, quelle qu'elle soit&nbsp;:
+
+```shell
+$ curl -s -i http://localhost:8000/books -H "Origin: http://evil.example" | grep -i access-control
+access-control-allow-origin: http://evil.example
+access-control-allow-credentials: true
+```
+
+Le garde-fou du navigateur est ainsi contourné, et n'importe quel site peut lire, avec les cookies de l'utilisateur, ce que l'API ne destinait qu'à lui. C'est exactement le scénario d'AccèsD décrit plus haut. Avec des cookies, on nomme donc les origines une par une.
+
+Le plus simple, souvent, est encore de ne pas avoir de problème CORS du tout, en servant la page et l'API depuis la même origine. En développement, Vite sait jouer les intermédiaires. On lui demande de relayer vers l'API toutes les requêtes dont le chemin commence par `/api`&nbsp;:
+
+```javascript
+// vite.config.js
+export default {
+  server: {
+    proxy: {
+      "/api": {
+        target: "http://localhost:8000",
+        rewrite: (path) => path.replace(/^\/api/, ""),
+      },
+    },
+  },
+};
+```
+
+La page appelle alors `fetch("/api/books")`, une adresse de sa propre origine. Vite transmet la requête à l'API de serveur à serveur, là où, comme pour `curl`, aucune politique de même origine ne s'applique. La page affiche ses livres sans que l'API ait besoin du moindre middleware. En production, le même rôle revient à un **proxy inverse** (*reverse proxy*), comme nginx, qui sert le front-end et l'API sous un même domaine, ou à un serveur intermédiaire consacré au front-end. Ce dernier cas a un nom, et c'est l'objet de la section suivante.
+
 ## Le pattern Backend For Frontend (BFF)
 
 La discussion sur GraphQL a révélé un problème fondamental : différents clients ont des besoins différents. L'application mobile de Facebook avait besoin de données compactes et ciblées, tandis que l'application web pouvait se permettre des réponses plus riches. GraphQL résout ce problème en laissant chaque client décrire ses propres besoins. Mais il existe une autre approche, complémentaire : au lieu d'avoir une seule API générique que tous les clients consomment, on crée un backend *dédié* à chaque type de client. C'est le pattern **Backend For Frontend** (BFF), formalisé par Sam Newman en 2015 dans le contexte de son travail sur les microservices.

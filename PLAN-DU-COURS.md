@@ -299,6 +299,17 @@ Engineer) quelque part dans le cours (probablement module 5 ou module 1)
 - Lien avec DRY : le schéma comme source unique de vérité
 - Lien avec la section sur les schémas (module 3, données)
 
+### Appeler une API depuis le navigateur : CORS
+- Le problème : une page sur localhost:5173 (Vite) appelle l’API FastAPI sur localhost:8000, erreur CORS réelle de Chrome
+- L’origine (schéma, hôte, port) et la politique de même origine (Netscape Navigator 2.02, 1995), exemple d’AccèsD
+- La politique bloque la lecture, pas l’envoi : le serveur répond 200, curl voit tout, lien avec le CSRF (module 5)
+- Histoire : JSONP (Bob Ippolito, 5 décembre 2005), CORS (Tellme, VoiceXML 2.1, mars 2004 ; W3C, 16 janvier 2014 ; aujourd’hui dans le standard Fetch du WHATWG)
+- La correction : CORSMiddleware, l’en-tête Access-Control-Allow-Origin
+- Requêtes simples et requête préliminaire OPTIONS : le POST en JSON n’est jamais envoyé sans autorisation
+- Pièges : le joker *, les cookies, Starlette qui renvoie l’origine avec allow_credentials
+- Éviter le problème : le proxy de Vite, le proxy inverse, transition vers le BFF
+- Illustration générée par scripts/gen_cors.py
+
 ### Le pattern Backend For Frontend (BFF)
 - BFF (Sam Newman, 2015) : un backend dédié par type de client
 - Lien avec GraphQL : deux réponses au même problème (besoins différents par client)
@@ -554,6 +565,7 @@ Engineer) quelque part dans le cours (probablement module 5 ou module 1)
 - Injection SQL : confusion données/code côté serveur, requêtes paramétrées, ORMs
 - Cross-Site Scripting (XSS) : reflected vs stored, échappement HTML, Jinja2/React
 - Cross-Site Request Forgery (CSRF) : cookies automatiques, jetons CSRF, Flask-WTF
+  - CORS ne protège pas contre le CSRF : la politique de même origine bloque la lecture, pas l’envoi (lien vers la section CORS du module 3)
 - Au-delà du code applicatif : transition vers l'infrastructure et les dépendances
 - Chaîne d'approvisionnement logicielle : SolarWinds (2020), xz Utils (2024), CVE, Dependabot
 - HTTPS/TLS : chiffrement en transit, certificats, Let's Encrypt (2015)
