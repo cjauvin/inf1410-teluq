@@ -54,3 +54,8 @@ les stocke, et comment elles circulent à travers les différentes couches d'un
 système. Ces quatre dimensions sont étroitement liées, et ensemble, elles
 forment l'ossature de tout logiciel qui dépasse le stade du programme
 individuel.
+
+Dans une application web, ces dimensions se traduisent par une suite de choix
+technologiques qui se contraignent les uns les autres. L'[applet de la pile
+technologique]({{< relref "/docs/travaux-notés/index.md#le-projet" >}}), dans
+la page des travaux notés, permet de parcourir ce paysage choix par choix.

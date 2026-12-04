@@ -224,6 +224,9 @@ chantier des encarts « Dans VS Code » : le débogage n'avait aucune section.
   la page de référence transversale `content/docs/principes.md`)
 - Les principes sont développés en profondeur dans les sections où ils
   sont le plus pertinents (dans ce module et les suivants)
+- Renvoi vers l'applet de la pile technologique, dans la page des travaux
+  notés : les quatre dimensions vues comme une suite de choix qui se
+  contraignent
 
 NOTE : revisiter les modules 1 et 2 pour y intégrer des références aux
 principes pertinents (ex: DRY dans la gestion des dépendances, etc.)
@@ -745,6 +748,14 @@ Engineer) quelque part dans le cours (probablement module 5 ou module 1)
 - Conclusion du cours : Naur, la valeur du développeur dans la compréhension, pas la production
 
 # Pages transversales
+
+## Travaux notés (`content/docs/travaux-notés/index.md`)
+- Le projet : la notion de pile technologique (*stack*), et l'applet
+  « Choisir sa pile » (`static/html/applets/pile.html`, données dans
+  `pile-donnees.js`) : un arbre inversé de sept niveaux (langage, framework,
+  stockage, base de données, rendu, interface, hébergement), un compteur des
+  piles encore possibles, la raison de chaque option fermée, et un bilan des
+  décisions qui mériteraient un ADR (lien vers le module 4)
 
 ## Journal des modifications (`content/docs/journal.md`, depuis le 28 octobre 2026)
 - Les changements qui comptent pour un lecteur depuis le début de la session

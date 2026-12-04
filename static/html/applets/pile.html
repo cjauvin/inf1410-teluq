@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Choisir sa pile</title>
+<style>
+  :root {
+    --fond: #ffffff; --carte: #ffffff; --bord: #ddd5c5; --encre: #2f2a26; --pale: #7d746b;
+    --puce: #ffffff; --puce-bord: #d9d0bd; --choix: #2f6fb0; --choix-encre: #ffffff;
+    --impose: #7b4fa6; --grise: #b9b2a6; --accent: #c8352e; --note: #f5f2ea; --racine: #2f2a26;
+  }
+  :root[data-theme="dark"] {
+    --fond: #2e3440; --carte: #3b4252; --bord: #4c566a; --encre: #eceff4; --pale: #a3acbd;
+    --puce: #3b4252; --puce-bord: #4c566a; --choix: #6f9fd8; --choix-encre: #10161d;
+    --impose: #b48ead; --grise: #66738c; --accent: #e06a5f; --note: #3b4252; --racine: #eceff4;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 4px 2px 12px; background: var(--fond); color: var(--encre);
+         font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .entete { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 16px; margin-bottom: 6px; }
+  .compteur { font-size: 28px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -0.5px; line-height: 1.2; }
+  .compteur small { font-size: 15px; font-weight: 500; color: var(--pale); letter-spacing: 0; }
+  .boutons { display: flex; gap: 8px; margin-left: auto; }
+  button.action { font: inherit; font-size: 13.5px; padding: 5px 12px; border-radius: 8px; cursor: pointer;
+                  border: 1px solid var(--puce-bord); background: var(--carte); color: var(--encre); }
+  button.action:hover { border-color: var(--choix); }
+  .sous { color: var(--pale); font-size: 13.5px; margin-bottom: 10px; }
+
+  .arbre { position: relative; }
+  .arbre svg { position: absolute; left: 0; top: 0; pointer-events: none; overflow: visible; }
+  .ligne { position: relative; display: grid; grid-template-columns: 136px 1fr; align-items: center; min-height: 46px; margin-bottom: 34px; }
+  .rail { font-size: 13.5px; font-weight: 600; color: var(--pale); border-bottom: 1px solid var(--bord); padding-bottom: 3px; margin-right: 10px; white-space: nowrap; }
+  .rail.courant { color: var(--choix); font-weight: 700; }
+  .rail.attente { color: var(--grise); }
+  .noeuds { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 8px; position: relative; z-index: 1; }
+  .attente-texte { color: var(--grise); font-style: italic; font-size: 13.5px; }
+  .noeud { font: inherit; font-size: 13.5px; padding: 5px 12px; border-radius: 999px; cursor: pointer; white-space: nowrap;
+           border: 1.3px solid var(--puce-bord); background: var(--puce); color: var(--pale); }
+  .noeud.racine { background: var(--racine); border-color: var(--racine); color: var(--fond); font-weight: 700; }
+  .noeud.choisi { background: var(--choix); border-color: var(--choix); color: var(--choix-encre); font-weight: 700; }
+  .noeud.impose { background: var(--impose); border-color: var(--impose); color: var(--choix-encre); font-weight: 700; cursor: help; }
+  .noeud.ouvert { border: 2px solid var(--choix); color: var(--encre); font-weight: 600; padding: 4px 13px; }
+  .noeud.ouvert:hover, .noeud.autre:hover { background: var(--note); }
+  .noeud.barre { background: var(--fond); border-style: dashed; color: var(--grise); text-decoration: line-through; cursor: help; }
+  .noeud.autres { background: var(--fond); border-style: dashed; color: var(--pale); font-style: italic; cursor: help; }
+  .note { margin-top: 4px; padding: 10px 13px; background: var(--note); border-radius: 8px; font-size: 13.5px; min-height: 42px; }
+  .note b.rouge { color: var(--accent); }
+  .note .compte { color: var(--choix); font-weight: 600; }
+  .note .impose { color: var(--impose); font-weight: 600; }
+  .note .oriente { color: var(--pale); font-style: italic; }
+  .bilan { background: var(--carte); border: 2px solid var(--choix); border-radius: 12px; padding: 12px 16px; margin-top: 12px; }
+  .bilan h3 { margin: 4px 0 6px; font-size: 16px; }
+  .bilan ul, .bilan ol { margin: 4px 0 8px; padding-left: 22px; }
+  .bilan li { margin-bottom: 2px; }
+  .bilan .alt, .bilan .sous { color: var(--pale); }
+  a { color: var(--choix); }
+  @media (max-width: 620px) {
+    .ligne { grid-template-columns: 1fr; margin-bottom: 30px; }
+    .rail { margin: 0 0 8px; border: none; justify-self: start; position: relative; z-index: 1; background: var(--fond); padding-right: 6px; }
+  }
+</style>
+</head>
+<body>
+<div class="entete">
+  <div class="compteur" id="compteur">…</div>
+  <div class="boutons">
+    <button class="action" id="hasard">Une pile au hasard</button>
+    <button class="action" id="raz">Recommencer</button>
+  </div>
+</div>
+<div class="sous" id="sous"></div>
+<div class="arbre" id="arbre"></div>
+<div class="note" id="note"></div>
+<div id="bilan"></div>
+
+<script src="pile-donnees.js"></script>
+<script>
+"use strict";
+const N = ETAPES.length;
+const IDX = Object.fromEntries(ETAPES.map((e, i) => [e.id, i]));
+const OPT = Object.fromEntries(ETAPES.map(e => [e.id, Object.fromEntries(e.options.map(o => [o.id, o]))]));
+const RANG = Object.fromEntries(ETAPES.map(e => [e.id, Object.fromEntries(e.options.map((o, r) => [o.id, r]))]));
+const NIV = ETAPES.filter(e => e.vedettes);          // les niveaux de l'arbre, dans l'ordre
+const CACHEES = ETAPES.filter(e => !e.vedettes);     // comptées, mais pas dessinées
+const nomDe = (et, id) => OPT[et][id].nom;
+const fmt = n => n.toLocaleString("fr-CA");
+const NB = " ";
+
+// ---------------------------------------------------------------------------
+// Le moteur : compter les piles complètes compatibles avec des choix fixés.
+
+// Pour chaque étape i, les étapes précédentes dont une option d'une étape >= i dépend.
+const UTILES = ETAPES.map((_, i) => {
+  const s = new Set();
+  for (const e of ETAPES.slice(i)) for (const o of e.options)
+    for (const c of ["requiert", "exclut"]) for (const et of Object.keys(o[c] || {})) if (IDX[et] < i) s.add(et);
+  return [...s].sort();
+});
+UTILES.push([]); // après la dernière étape, plus rien ne compte
+
+function imposesDe(ch) {
+  const imp = {}, par = {};
+  for (const [et, id] of Object.entries(ch)) for (const [cible, v] of Object.entries(OPT[et][id].impose || {})) { imp[cible] = v; par[cible] = et; }
+  return { imp, par };
+}
+
+function permis(o, ch) {
+  for (const [et, ids] of Object.entries(o.requiert || {})) if (!ids.includes(ch[et])) return false;
+  for (const [et, ids] of Object.entries(o.exclut || {})) if (ids.includes(ch[et])) return false;
+  return true;
+}
+
+// Programmation dynamique : nombre de piles complètes compatibles avec les choix
+// fixés, et, pour chaque option, nombre de piles qui la contiennent.
+function analyser(fixes) {
+  const memo = new Map();
+  const cle = (i, ch, imp) => i + "|" + UTILES[i].map(et => ch[et]).join(",") + "|" +
+    Object.entries(imp).filter(([et]) => IDX[et] >= i).sort().map(p => p.join("=")).join(",");
+  function transitions(i, ch, imp) {
+    const e = ETAPES[i], res = [];
+    for (const o of e.options) {
+      if (fixes[e.id] && fixes[e.id] !== o.id) continue;
+      if (imp[e.id] && imp[e.id] !== o.id) continue;
+      if (!permis(o, ch)) continue;
+      const imp2 = { ...imp }; let ok = true;
+      for (const [et, id] of Object.entries(o.impose || {})) {
+        if (imp2[et] && imp2[et] !== id) ok = false;
+        if (fixes[et] && fixes[et] !== id) ok = false;
+        imp2[et] = id;
+      }
+      if (ok) res.push([o, { ...ch, [e.id]: o.id }, imp2]);
+    }
+    return res;
+  }
+  function g(i, ch, imp) {
+    if (i === N) return 1;
+    const k = cle(i, ch, imp);
+    if (memo.has(k)) return memo.get(k);
+    let n = 0;
+    for (const [, ch2, imp2] of transitions(i, ch, imp)) n += g(i + 1, ch2, imp2);
+    memo.set(k, n);
+    return n;
+  }
+  const marges = ETAPES.map(() => ({}));
+  let niveau = new Map([[cle(0, {}, {}), { f: 1, ch: {}, imp: {} }]]);
+  for (let i = 0; i < N; i++) {
+    const suivant = new Map();
+    for (const { f, ch, imp } of niveau.values()) {
+      for (const [o, ch2, imp2] of transitions(i, ch, imp)) {
+        const reste = g(i + 1, ch2, imp2);
+        if (!reste) continue;
+        marges[i][o.id] = (marges[i][o.id] || 0) + f * reste;
+        const k = cle(i + 1, ch2, imp2);
+        const s = suivant.get(k);
+        if (s) s.f += f; else suivant.set(k, { f, ch: ch2, imp: imp2 });
+      }
+    }
+    niveau = suivant;
+  }
+  return { total: g(0, {}, {}), marges };
+}
+
+const memoire = new Map();
+function analyse(ch) {
+  const fixes = { ...ch, ...imposesDe(ch).imp };
+  const cle = JSON.stringify(Object.entries(fixes).sort());
+  if (!memoire.has(cle)) memoire.set(cle, analyser(fixes));
+  return memoire.get(cle);
+}
+
+function coherent(ch) {
+  const { imp } = imposesDe(ch);
+  for (const [et, id] of Object.entries(imp)) if (ch[et] && ch[et] !== id) return false;
+  return analyse(ch).total > 0;
+}
+
+// ---------------------------------------------------------------------------
+// Le chemin du lecteur dans l'arbre : un choix par niveau, de haut en bas.
+// mode : "lecteur" (il a cliqué), "impose" (un choix plus haut l'a tranché),
+// "seul" (c'était la seule option encore possible).
+
+let chemin = [];
+let messageFixe = null;
+
+const choixJusqua = k => Object.fromEntries(chemin.slice(0, k).map(c => [c.et, c.id]));
+
+// Ce qu'on dessine au niveau k, compte tenu des choix des niveaux précédents.
+function niveau(k) {
+  const e = NIV[k], ch = choixJusqua(k);
+  const { imp, par } = imposesDe(ch);
+  const m = analyse(ch).marges[IDX[e.id]];
+  const dispo = e.options.filter(o => m[o.id] > 0);
+  const choisi = chemin[k] ? chemin[k].id : null;
+  let montres;
+  if (imp[e.id]) montres = [{ o: OPT[e.id][imp[e.id]], etat: "impose" }];
+  else {
+    const vus = new Set(e.vedettes.filter(id => m[id] > 0));
+    if (choisi) vus.add(choisi);
+    for (const o of dispo) { if (vus.size >= 3) break; vus.add(o.id); }   // jamais moins de trois options vivantes
+    const barres = e.vedettes.filter(id => !(m[id] > 0)).slice(0, Math.max(0, Math.min(2, 5 - vus.size)));
+    montres = [...vus].map(id => ({ o: OPT[e.id][id], etat: "vivant" }))
+      .concat(barres.map(id => ({ o: OPT[e.id][id], etat: "barre" })))
+      .sort((a, b) => RANG[e.id][a.o.id] - RANG[e.id][b.o.id]);
+  }
+  const ids = new Set(montres.map(x => x.o.id));
+  const autres = imp[e.id] ? [] : dispo.filter(o => !ids.has(o.id));
+  return { e, ch, imp, par, m, dispo, montres, autres, total: analyse(ch).total };
+}
+
+// Les niveaux suivants qui n'offrent pas de vrai choix se remplissent seuls.
+function avancer() {
+  while (chemin.length < NIV.length) {
+    const k = chemin.length, n = niveau(k);
+    if (n.imp[n.e.id]) chemin.push({ et: n.e.id, id: n.imp[n.e.id], mode: "impose", par: n.par[n.e.id] });
+    else if (n.dispo.length === 1) chemin.push({ et: n.e.id, id: n.dispo[0].id, mode: "seul" });
+    else break;
+  }
+}
+
+function choisir(k, id) {
+  chemin = chemin.slice(0, k);
+  chemin.push({ et: NIV[k].id, id, mode: "lecteur" });
+  avancer(); messageFixe = null; dessiner();
+}
+
+function repartir(k) { chemin = chemin.slice(0, k); messageFixe = null; dessiner(); }
+
+// Pourquoi une option n'est plus possible à ce niveau, en mots.
+function raison(n, o) {
+  const { e, ch } = n;
+  const fixes = { ...ch, ...n.imp };
+  for (const [et, ids] of Object.entries(o.requiert || {})) if (fixes[et] && !ids.includes(fixes[et]))
+    return `${o.nom} exige ${ids.map(id => nomDe(et, id)).join(", ").replace(/, ([^,]*)$/, " ou $1")} à l'étape « ${ETAPES[IDX[et]].titre.toLowerCase()} ».`;
+  for (const [et, ids] of Object.entries(o.exclut || {})) if (ids.includes(fixes[et]))
+    return `${o.nom} est incompatible avec ${nomDe(et, fixes[et])}.`;
+  const bloqueurs = Object.keys(ch).filter(et => {
+    const essai = { ...ch, [e.id]: o.id }; delete essai[et];
+    return coherent(essai);
+  });
+  if (bloqueurs.length) return `Rien ne l'interdit directement, mais aucune pile complète ne réunit ${o.nom} et ${bloqueurs.map(et => nomDe(et, ch[et])).join(" (ou ")}${bloqueurs.length > 1 ? ")" : ""}.`;
+  return `Aucune pile complète ne passe par ${o.nom} avec vos choix précédents.`;
+}
+
+// ---------------------------------------------------------------------------
+// Le dessin.
+
+const pluriel = (n, mot) => `${fmt(n)}${NB}${mot}${n > 1 ? "s" : ""}`;
+
+function noteDe(o, et) {
+  let h = `<b>${o.nom}.</b> ${o.note}`;
+  const imposes = Object.entries(o.impose || {}).filter(([c]) => NIV.some(e => e.id === c)).map(([c, id]) => nomDe(c, id));
+  if (imposes.length) h += ` <span class="impose">Choisir ${o.nom}, c'est aussi choisir ${imposes.join(" et ")}.</span>`;
+  const orientes = Object.entries(o.oriente || {}).filter(([c]) => NIV.some(e => e.id === c)).map(([c, ids]) => ids.map(id => nomDe(c, id)).join(", "));
+  if (orientes.length) h += ` <span class="oriente">Va naturellement avec ${orientes.join(" ; ")}.</span>`;
+  return h;
+}
+
+function noteParDefaut() {
+  if (messageFixe) return messageFixe;
+  if (!chemin.length) return "Commencez en haut : cliquez un langage. Survolez une option pour lire son histoire et voir combien de piles elle laisse possibles.".replace(" :", NB + ":");
+  const c = chemin[chemin.length - 1];
+  return noteDe(OPT[c.et][c.id], c.et);
+}
+
+function bouton(texte, classe, parent) {
+  const b = document.createElement("button");
+  b.className = "noeud " + classe; b.textContent = texte;
+  parent.appendChild(b); return b;
+}
+
+function dessiner() {
+  const arbre = document.getElementById("arbre"), note = document.getElementById("note");
+  arbre.innerHTML = "";
+  const montrer = h => { note.innerHTML = h; };
+  const retablir = () => { note.innerHTML = noteParDefaut(); };
+  const liens = [];   // [parent, enfant, style]
+
+  // La racine.
+  const l0 = document.createElement("div"); l0.className = "ligne";
+  l0.innerHTML = `<div class="rail"></div>`;
+  const n0 = document.createElement("div"); n0.className = "noeuds"; l0.appendChild(n0);
+  let parent = bouton("Votre app web", "racine", n0);
+  parent.title = "Recommencer"; parent.onclick = () => repartir(0);
+  arbre.appendChild(l0);
+
+  const fin = Math.min(chemin.length, NIV.length - 1);
+  for (let k = 0; k <= fin; k++) {
+    const n = niveau(k), courant = k === chemin.length;
+    const ligne = document.createElement("div"); ligne.className = "ligne";
+    ligne.innerHTML = `<div class="rail${courant ? " courant" : ""}" title="${n.e.question}">${k + 1}. ${n.e.court || n.e.titre}</div>`;
+    const zone = document.createElement("div"); zone.className = "noeuds"; ligne.appendChild(zone);
+    let suivant = null;
+    for (const { o, etat } of n.montres) {
+      const c = chemin[k], estChoisi = c && c.id === o.id;
+      const texte = (o.court || o.nom);
+      let b;
+      if (estChoisi && c.mode !== "lecteur") {
+        b = bouton(texte, "impose", zone);
+        const pourquoi = c.mode === "impose" ? `Imposé par ${nomDe(c.par, n.ch[c.par])}.` : "Le seul choix encore possible à ce niveau.";
+        b.onmouseenter = () => montrer(`<span class="impose">${pourquoi}</span> ${noteDe(o, n.e.id)}`);
+        liens.push([parent, b, "choisi"]); suivant = b;
+      } else if (estChoisi) {
+        b = bouton(texte, "choisi", zone);
+        b.title = "Cliquez pour rouvrir ce niveau";
+        b.onclick = () => repartir(k);
+        b.onmouseenter = () => montrer(noteDe(o, n.e.id));
+        liens.push([parent, b, "choisi"]); suivant = b;
+      } else if (etat === "barre") {
+        b = bouton(texte, "barre", zone);
+        const r = () => `<b class="rouge">Pourquoi pas ${o.nom} ?</b> ${raison(n, o)}`;
+        b.onmouseenter = () => montrer(r());
+        b.onclick = () => { messageFixe = r(); montrer(messageFixe); };
+        liens.push([parent, b, "pointille"]);
+      } else {
+        b = bouton(texte, courant ? "ouvert" : "autre", zone);
+        const compte = `<span class="compte">${courant ? "Mène à" : "Cliquez pour repartir de là" + NB + ":"} ${pluriel(n.m[o.id], "pile")}.</span>`;
+        b.onmouseenter = () => montrer(`${noteDe(o, n.e.id)} ${compte}`);
+        b.onclick = () => choisir(k, o.id);
+        liens.push([parent, b, courant ? "ouvert" : "autre"]);
+      }
+      b.onmouseleave = retablir;
+    }
+    if (n.autres.length) {
+      const b = bouton(`+${n.autres.length} autre${n.autres.length > 1 ? "s" : ""}`, "autres", zone);
+      const h = `<b>Aussi possibles ici${NB}:</b> ${n.autres.map(o => o.nom).join(", ")}.`;
+      b.onmouseenter = () => montrer(h); b.onmouseleave = retablir;
+      b.onclick = () => { messageFixe = h; montrer(h); };
+      liens.push([parent, b, "pointille"]);
+    }
+    arbre.appendChild(ligne);
+    if (!suivant) break;
+    parent = suivant;
+  }
+  // Le niveau suivant attend, en gris.
+  const k2 = chemin.length + 1;
+  if (k2 < NIV.length) {
+    const ligne = document.createElement("div"); ligne.className = "ligne";
+    ligne.innerHTML = `<div class="rail attente">${k2 + 1}. ${NIV[k2].court || NIV[k2].titre}</div><div class="attente-texte">la suite poussera ici, sous votre prochain choix</div>`;
+    arbre.appendChild(ligne);
+  }
+  retablir();
+  tracer(liens);
+  entete();
+  dessinerBilan();
+}
+
+// Les arêtes, en SVG, derrière les nœuds.
+let derniersLiens = [];
+function tracer(liens) {
+  derniersLiens = liens;
+  const arbre = document.getElementById("arbre");
+  const A = arbre.getBoundingClientRect();
+  const st = getComputedStyle(document.documentElement);
+  const v = n => st.getPropertyValue(n).trim();
+  const styles = {
+    choisi: `stroke="${v("--choix")}" stroke-width="3"`,
+    ouvert: `stroke="${v("--choix")}" stroke-width="1.6"`,
+    autre: `stroke="${v("--grise")}" stroke-width="1.2"`,
+    pointille: `stroke="${v("--grise")}" stroke-width="1.2" stroke-dasharray="3 4"`,
+  };
+  const ordre = ["pointille", "autre", "ouvert", "choisi"];
+  const chemins = liens.slice().sort((a, b) => ordre.indexOf(a[2]) - ordre.indexOf(b[2])).map(([p, e, s]) => {
+    const r1 = p.getBoundingClientRect(), r2 = e.getBoundingClientRect();
+    const x1 = r1.left + r1.width / 2 - A.left, y1 = r1.bottom - A.top;
+    const x2 = r2.left + r2.width / 2 - A.left, y2 = r2.top - A.top;
+    const ym = (y1 + y2) / 2;
+    return `<path d="M${x1},${y1} C${x1},${ym} ${x2},${ym} ${x2},${y2}" fill="none" ${styles[s]}/>`;
+  });
+  const vieux = arbre.querySelector("svg"); if (vieux) vieux.remove();
+  arbre.insertAdjacentHTML("afterbegin", `<svg width="${A.width}" height="${A.height}">${chemins.join("")}</svg>`);
+}
+
+function entete() {
+  const compteur = document.getElementById("compteur"), sous = document.getElementById("sous");
+  const total = analyse(choixJusqua(chemin.length)).total;
+  let texte;
+  if (chemin.length === NIV.length) {
+    compteur.innerHTML = `Votre pile est complète`;
+    texte = `Elle se décline encore en ${pluriel(total, "variante")}, selon ${CACHEES.filter(e => Object.keys(analyse(choixJusqua(NIV.length)).marges[IDX[e.id]]).length > 1).map(e => e.titre.toLowerCase()).join(", ").replace(/, ([^,]*)$/, " et $1")} : des décisions que l'arbre ne dessine pas.`;
+  } else {
+    compteur.innerHTML = `${fmt(total)} <small>pile${total > 1 ? "s" : ""} encore possible${total > 1 ? "s" : ""}</small>`;
+    texte = chemin.length === 0
+      ? `${NIV.length} décisions, de haut en bas. Chaque choix ferme des branches plus bas.`
+      : `Niveau ${Math.min(chemin.length + 1, NIV.length)} sur ${NIV.length}. Cliquez un nœud plus haut pour repartir de là.`;
+  }
+  sous.textContent = texte.replace(/ :/g, NB + ":");
+}
+
+// Le bilan : la pile, et les décisions qui méritent un ADR.
+function dessinerBilan() {
+  const bilan = document.getElementById("bilan");
+  if (chemin.length < NIV.length) { bilan.innerHTML = ""; bilan.className = ""; return; }
+  bilan.className = "bilan";
+  const tout = choixJusqua(NIV.length);
+  const pile = chemin.map(c => `${ETAPES[IDX[c.et]].titre}${NB}: ${nomDe(c.et, c.id)}` +
+    (c.mode === "impose" ? ` (imposé par ${nomDe(c.par, tout[c.par])})` : c.mode === "seul" ? " (le seul possible)" : ""));
+  const adr = chemin.map((c, k) => ({ c, k })).filter(({ c }) => c.mode === "lecteur").map(({ c, k }, i) => {
+    const n = niveau(k), e = n.e;
+    const alt = n.dispo.filter(o => o.id !== c.id)
+      .sort((a, b) => (e.vedettes.includes(b.id) - e.vedettes.includes(a.id)) || (RANG[e.id][a.id] - RANG[e.id][b.id]))
+      .slice(0, 3).map(o => o.nom);
+    return `ADR ${String(i + 1).padStart(3, "0")}${NB}: ${e.titre}, ${nomDe(c.et, c.id)} <span class="alt">(plutôt que ${alt.join(", ")})</span>`;
+  });
+  bilan.innerHTML = `<h3>Votre pile</h3><ul>${pile.map(l => `<li>${l}</li>`).join("")}</ul>
+    <h3>Les décisions à documenter</h3>
+    <div class="sous">Chaque décision que vous avez prise vous-même mérite un <a href="../../docs/module4/gestion-projet/#la-documentation-comme-outil-de-coordination" target="_top">ADR</a>${NB}: le contexte, le choix, et les alternatives qui restaient ouvertes à ce moment. Les choix imposés ou sans alternative n'en ont pas besoin.</div>
+    <ol>${adr.map(l => `<li>${l}</li>`).join("")}</ol>
+    <button class="action" id="copier">Copier ma pile en Markdown</button>`;
+  document.getElementById("copier").onclick = () => {
+    const texte = h => h.replace(/<[^>]+>/g, "");
+    const md = "## Ma pile\n\n" + pile.map(l => `- ${l}`).join("\n") + "\n\n## Les décisions à documenter\n\n" +
+      adr.map((l, i) => `${i + 1}. ${texte(l)}`).join("\n") + "\n";
+    navigator.clipboard.writeText(md).then(() => { document.getElementById("copier").textContent = "Copié !"; });
+  };
+}
+
+function auHasard() {
+  chemin = []; avancer();
+  while (chemin.length < NIV.length) {
+    const n = niveau(chemin.length);
+    chemin.push({ et: n.e.id, id: n.dispo[Math.floor(Math.random() * n.dispo.length)].id, mode: "lecteur" });
+    avancer();
+  }
+  messageFixe = null; dessiner();
+}
+
+// Thème : celui de la page du cours qui contient l'applet, sinon celui du système.
+function appliquerTheme() {
+  let t = null;
+  try { t = window.parent.document.documentElement.dataset.theme; } catch (e) {}
+  const sombre = t === "dark" || (t !== "light" && matchMedia("(prefers-color-scheme: dark)").matches);
+  document.documentElement.dataset.theme = sombre ? "dark" : "light";
+  if (derniersLiens.length) tracer(derniersLiens);
+}
+appliquerTheme();
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", appliquerTheme);
+try { new MutationObserver(appliquerTheme).observe(window.parent.document.documentElement, { attributes: true, attributeFilter: ["data-theme"] }); } catch (e) {}
+let largeur = window.innerWidth;
+window.addEventListener("resize", () => { if (window.innerWidth !== largeur) { largeur = window.innerWidth; tracer(derniersLiens); } });
+
+document.getElementById("raz").onclick = () => repartir(0);
+document.getElementById("hasard").onclick = auHasard;
+avancer();
+dessiner();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/iframe-resizer/js/iframeResizer.contentWindow.min.js"></script>
+</body>
+</html>

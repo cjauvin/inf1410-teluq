@@ -42,6 +42,12 @@ de votre inscription qui fait foi.
   politique de même origine, son histoire, de Netscape à JSONP puis à CORS, la
   correction avec FastAPI, la requête préliminaire, les pièges du joker et la
   solution du proxy, avec un exemple exécuté et un diagramme.
+- **Travaux notés**&nbsp;: une applet, sans exigence nouvelle.
+  [Le projet]({{< relref "/docs/travaux-notés/index.md#le-projet" >}}) présente
+  la notion de pile technologique avec une applet qui fait parcourir, de haut
+  en bas, les choix d'une application web, du langage jusqu'à l'hébergement.
+  Elle montre comment chaque choix en ferme d'autres, et son bilan énumère les
+  décisions qui mériteraient un ADR. L'introduction du module 3 y renvoie.
 
 ### Modifié
 
