@@ -32,6 +32,7 @@
   .ligne { position: relative; display: grid; grid-template-columns: 136px 1fr; align-items: center; min-height: 46px; margin-bottom: 34px; }
   .rail { font-size: 13.5px; font-weight: 600; color: var(--pale); border-bottom: 1px solid var(--bord); padding-bottom: 3px; margin-right: 10px; white-space: nowrap; }
   .rail.courant { color: var(--choix); font-weight: 700; }
+  .rail .cote { display: block; font-size: 12px; font-weight: 500; font-style: italic; opacity: 0.85; }
   .rail.attente { color: var(--grise); }
   .noeuds { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 8px; position: relative; z-index: 1; }
   .attente-texte { color: var(--grise); font-style: italic; font-size: 13.5px; }
@@ -57,6 +58,7 @@
   a { color: var(--choix); }
   @media (max-width: 620px) {
     .ligne { grid-template-columns: 1fr; margin-bottom: 30px; }
+    .rail .cote { display: inline; margin-left: 5px; }
     .rail { margin: 0 0 8px; border: none; justify-self: start; position: relative; z-index: 1; background: var(--fond); padding-right: 6px; }
   }
 </style>
@@ -288,7 +290,7 @@ function dessiner() {
   for (let k = 0; k <= fin; k++) {
     const n = niveau(k), courant = k === chemin.length;
     const ligne = document.createElement("div"); ligne.className = "ligne";
-    ligne.innerHTML = `<div class="rail${courant ? " courant" : ""}" title="${n.e.question}">${k + 1}. ${n.e.court || n.e.titre}</div>`;
+    ligne.innerHTML = `<div class="rail${courant ? " courant" : ""}" title="${n.e.question}">${k + 1}. ${n.e.court || n.e.titre}${n.e.cote ? `<span class="cote">(${n.e.cote})</span>` : ""}</div>`;
     const zone = document.createElement("div"); zone.className = "noeuds"; ligne.appendChild(zone);
     let suivant = null;
     for (const { o, etat } of n.montres) {
@@ -336,7 +338,7 @@ function dessiner() {
   const k2 = chemin.length + 1;
   if (k2 < NIV.length) {
     const ligne = document.createElement("div"); ligne.className = "ligne";
-    ligne.innerHTML = `<div class="rail attente">${k2 + 1}. ${NIV[k2].court || NIV[k2].titre}</div><div class="attente-texte">la suite poussera ici, sous votre prochain choix</div>`;
+    ligne.innerHTML = `<div class="rail attente">${k2 + 1}. ${NIV[k2].court || NIV[k2].titre}${NIV[k2].cote ? `<span class="cote">(${NIV[k2].cote})</span>` : ""}</div><div class="attente-texte">la suite poussera ici, sous votre prochain choix</div>`;
     arbre.appendChild(ligne);
   }
   retablir();

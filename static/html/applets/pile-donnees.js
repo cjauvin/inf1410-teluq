@@ -13,7 +13,8 @@
 //
 // Les étapes qui ont des « vedettes » sont les niveaux de l'arbre, dans l'ordre ;
 // les vedettes sont les options dessinées d'office, les autres se résument en
-// « +N autres ». « court » donne un nom plus bref pour l'arbre. Les étapes sans vedettes ne sont pas dessinées, mais elles
+// « +N autres ». « court » donne un nom plus bref pour l'arbre, et
+// « cote » le côté de l'application que touche le niveau. Les étapes sans vedettes ne sont pas dessinées, mais elles
 // comptent dans le nombre de piles possibles.
 
 const ETAPES = [
@@ -22,6 +23,7 @@ const ETAPES = [
     titre: "Le langage du serveur",
     question: "Dans quel langage écrire le code qui tourne sur le serveur ?",
     court: "Langage",
+    cote: "backend",
     vedettes: ["python", "typescript", "java", "php", "aucun"],
     options: [
       { id: "python", nom: "Python", note: "Guido van Rossum, 1991. Le langage de ce cours, dominant en science des données et en IA." },
@@ -44,6 +46,7 @@ const ETAPES = [
     titre: "Le framework du serveur",
     question: "Sur quel framework bâtir le serveur ?",
     court: "Framework",
+    cote: "backend",
     vedettes: ["django", "express", "next", "spring-boot", "laravel", "rails", "aspnet-core"],
     options: [
       // Python
@@ -100,6 +103,7 @@ const ETAPES = [
     titre: "Le type de stockage",
     question: "Sous quelle forme conserver les données ?",
     court: "Stockage",
+    cote: "backend",
     vedettes: ["relationnel", "document", "cle-valeur", "baas", "aucun-stockage"],
     options: [
       { id: "relationnel", nom: "Relationnel (SQL)", court: "Relationnel", exclut: { framework: ["aucun-serveur"] }, note: "Edgar F. Codd, IBM, 1970. Des tables, des relations, et SQL. Le choix par défaut, pour de bonnes raisons." },
@@ -117,6 +121,7 @@ const ETAPES = [
     titre: "La base de données",
     question: "Quel système précis ?",
     court: "Base de données",
+    cote: "backend",
     vedettes: ["postgresql", "mysql", "sqlite", "mongodb", "redis", "firebase", "supabase"],
     options: [
       { id: "postgresql", nom: "PostgreSQL", requiert: { stockage: ["relationnel"] }, note: "Michael Stonebraker, Berkeley, 1986 (POSTGRES). La base la plus utilisée par les développeurs selon le sondage de Stack Overflow, depuis 2023." },
@@ -182,6 +187,7 @@ const ETAPES = [
     titre: "Le mode de rendu",
     question: "Où et quand le HTML de l'interface est-il produit ?",
     court: "Rendu",
+    cote: "frontend et backend",
     vedettes: ["gabarits", "html-reseau", "spa", "hybride", "statique"],
     options: [
       { id: "gabarits", nom: "Gabarits côté serveur", court: "Gabarits serveur", exclut: { framework: ["aucun-serveur", "next", "react-router-fw", "nuxt", "sveltekit"] }, note: "Le serveur assemble chaque page complète, comme aux débuts du web. Simple et robuste." },
@@ -197,6 +203,7 @@ const ETAPES = [
     titre: "Le framework d'interface",
     question: "Avec quoi construire l'interface dans le navigateur ?",
     court: "Interface",
+    cote: "frontend",
     vedettes: ["sans-js", "react", "vue", "svelte", "htmx", "hugo"],
     options: [
       { id: "sans-js", nom: "Presque pas de JavaScript", court: "Presque pas de JS", requiert: { rendu: ["gabarits", "statique"] }, note: "Du HTML et des formulaires, comme le web l'a toujours permis. Étonnamment loin avec peu." },
@@ -291,6 +298,7 @@ const ETAPES = [
     titre: "L'hébergement",
     question: "Où l'application tourne-t-elle ?",
     court: "Hébergement",
+    cote: "infrastructure",
     vedettes: ["render", "vercel", "github-pages", "aws", "ovhcloud"],
     options: [
       { id: "render", nom: "Render", note: "2019. Une plateforme qui déploie un dépôt GitHub à chaque push, presque sans configuration." },
