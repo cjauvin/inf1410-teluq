@@ -83,8 +83,7 @@ const N = ETAPES.length;
 const IDX = Object.fromEntries(ETAPES.map((e, i) => [e.id, i]));
 const OPT = Object.fromEntries(ETAPES.map(e => [e.id, Object.fromEntries(e.options.map(o => [o.id, o]))]));
 const RANG = Object.fromEntries(ETAPES.map(e => [e.id, Object.fromEntries(e.options.map((o, r) => [o.id, r]))]));
-const NIV = ETAPES.filter(e => e.vedettes);          // les niveaux de l'arbre, dans l'ordre
-const CACHEES = ETAPES.filter(e => !e.vedettes);     // comptées, mais pas dessinées
+const NIV = ETAPES;                                  // les niveaux de l'arbre, dans l'ordre
 const nomDe = (et, id) => OPT[et][id].nom;
 const fmt = n => n.toLocaleString("fr-CA");
 const NB = " ";
@@ -379,7 +378,7 @@ function entete() {
   let texte;
   if (chemin.length === NIV.length) {
     compteur.innerHTML = `Votre pile est complète`;
-    texte = `Elle se décline encore en ${pluriel(total, "variante")}, selon ${CACHEES.filter(e => Object.keys(analyse(choixJusqua(NIV.length)).marges[IDX[e.id]]).length > 1).map(e => e.titre.toLowerCase()).join(", ").replace(/, ([^,]*)$/, " et $1")} : des décisions que l'arbre ne dessine pas.`;
+    texte = `Une seule pile parmi les ${fmt(analyse({}).total)} possibles au départ.`;
   } else {
     compteur.innerHTML = `${fmt(total)} <small>pile${total > 1 ? "s" : ""} encore possible${total > 1 ? "s" : ""}</small>`;
     texte = chemin.length === 0
