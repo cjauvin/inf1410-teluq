@@ -44,8 +44,10 @@ de votre inscription qui fait foi.
 
 ### Ajouté
 
-- [Les APIs]({{< relref "/docs/module3/20-apis/index.md#appeler-une-api-depuis-le-navigateur--cors" >}})&nbsp;:
-  une section sur CORS, l'erreur que rencontre presque toute application dont
+- [Les APIs]({{< relref "/docs/module3/20-apis/index.md" >}})&nbsp;:
+  une section sur
+  [CORS]({{< relref "/docs/module3/20-apis/index.md#appeler-une-api-depuis-le-navigateur--cors" >}}),
+  l'erreur que rencontre presque toute application dont
   le front-end et l'API ne sont pas servis depuis la même origine. On y voit la
   politique de même origine, son histoire, de Netscape à JSONP puis à CORS, la
   correction avec FastAPI, la requête préliminaire, les pièges du joker et la
