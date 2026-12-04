@@ -34,6 +34,13 @@ de votre inscription qui fait foi.
 
 ## 4 décembre 2026
 
+### Modifié
+
+- **Travaux notés**&nbsp;: une précision, sans exigence nouvelle.
+  [Choisir sa pile]({{< relref "/docs/travaux-notés/index.md#choisir-sa-pile" >}})
+  précise que l'applet ne contient pas tous les choix possibles, et qu'une
+  technologie qui n'y figure pas reste permise.
+
 ### Corrigé
 
 - [Choisir sa pile]({{< relref "/docs/travaux-notés/index.md#choisir-sa-pile" >}})&nbsp;:

@@ -406,6 +406,7 @@ function dessinerBilan() {
   bilan.innerHTML = `<h3>Votre pile</h3><ul>${pile.map(l => `<li>${l}</li>`).join("")}</ul>
     <h3>Les décisions à documenter</h3>
     <div class="sous">Chaque décision que vous avez prise vous-même mérite un <a href="../../docs/module4/gestion-projet/#la-documentation-comme-outil-de-coordination" target="_top">ADR</a>${NB}: le contexte, le choix, et les alternatives qui restaient ouvertes à ce moment. Les choix imposés ou sans alternative n'en ont pas besoin.</div>
+    <div class="sous">Cette applet ne recense pas tous les choix possibles. Une technologie qui n'y figure pas reste un choix valable pour votre projet.</div>
     <ol>${adr.map(l => `<li>${l}</li>`).join("")}</ol>
     <button class="action" id="copier">Copier ma pile en Markdown</button>`;
   document.getElementById("copier").onclick = () => {
