@@ -44,10 +44,12 @@ de votre inscription qui fait foi.
   solution du proxy, avec un exemple exécuté et un diagramme.
 - **Travaux notés**&nbsp;: une applet, sans exigence nouvelle.
   [Le projet]({{< relref "/docs/travaux-notés/index.md#le-projet" >}}) présente
-  la notion de pile technologique avec une applet qui fait parcourir, de haut
-  en bas, les choix d'une application web, du langage jusqu'à l'hébergement.
-  Elle montre comment chaque choix en ferme d'autres, et son bilan énumère les
-  décisions qui mériteraient un ADR. L'introduction du module 3 y renvoie.
+  la notion de pile technologique avec une
+  [applet]({{< relref "/docs/travaux-notés/index.md#choisir-sa-pile" >}}) qui
+  fait parcourir, de haut en bas, les choix d'une application web, du langage
+  jusqu'à l'hébergement. Elle montre comment chaque choix en ferme d'autres, et
+  son bilan énumère les décisions qui mériteraient un ADR. L'introduction du
+  module 3 y renvoie.
 
 ### Modifié
 

@@ -38,7 +38,7 @@ Le choix du langage et des technologies est entièrement libre. Python, JavaScri
 
 Libre ne veut pas dire simple. Une application web repose sur une **pile technologique** (*stack*), c'est-à-dire l'ensemble des technologies choisies pour la construire, du langage du serveur jusqu'à l'hébergement. Chacun de ces choix en contraint d'autres. Le langage restreint les frameworks possibles, le mode de rendu ouvre ou ferme des frameworks d'interface, et ainsi de suite jusqu'au bas de la pile. L'applet qui suit permet de parcourir ce paysage de haut en bas. Le compteur indique combien de piles restent possibles après chaque décision, et le bilan, au bout du chemin, énumère les décisions qui mériteraient un [ADR]({{< relref "module4/30-gestion-projet/index.md#la-documentation-comme-outil-de-coordination" >}}) dans votre blogue. Remarquez que les exigences de ce projet tranchent déjà une branche&nbsp;: votre stockage sera relationnel.
 
-{{< applet src="/html/applets/pile.html" width="100%" height="380" scale="1.0" >}}
+{{< applet src="/html/applets/pile.html" id="choisir-sa-pile" width="100%" height="380" scale="1.0" >}}
 
 L'intégration d'une API tierce, comme Stripe pour le traitement de paiements, Twilio pour les notifications, ou toute autre API pertinente à votre domaine, n'est pas obligatoire. De façon générale, les choix techniques ambitieux sont activement encouragés dans ce cours. Un projet qui tente quelque chose de difficile, qui explore des territoires moins familiers, sera toujours évalué avec plus d'intérêt qu'un projet techniquement correct mais sans ambition. Le degré de complexité supplémentaire que vous vous imposez est en soi un critère positif.
 
