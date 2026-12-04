@@ -750,7 +750,8 @@ Engineer) quelque part dans le cours (probablement module 5 ou module 1)
 # Pages transversales
 
 ## Travaux notés (`content/docs/travaux-notés/index.md`)
-- Le projet : la notion de pile technologique (*stack*), et l'applet
+- Le projet, sous-section « Choisir sa pile » : la notion de pile
+  technologique (*stack*), et l'applet
   « Choisir sa pile » (`static/html/applets/pile.html`, données dans
   `pile-donnees.js`) : un arbre inversé de sept niveaux (langage, framework,
   stockage, base de données, rendu, interface, hébergement), un compteur des
