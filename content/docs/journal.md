@@ -32,21 +32,6 @@ de votre inscription qui fait foi.
 
 {{% /hint %}}
 
-## 4 décembre 2026
-
-### Modifié
-
-- **Travaux notés**&nbsp;: une précision, sans exigence nouvelle.
-  [Choisir sa pile]({{< relref "/docs/travaux-notés/index.md#choisir-sa-pile" >}})
-  précise que l'applet ne contient pas tous les choix possibles, et qu'une
-  technologie qui n'y figure pas reste permise.
-
-### Corrigé
-
-- [Choisir sa pile]({{< relref "/docs/travaux-notés/index.md#choisir-sa-pile" >}})&nbsp;:
-  dans l'applet, DigitalOcean a été fondé en 2012, et non en 2011
-  ([voir le diff](https://github.com/cjauvin/inf1410-teluq/commit/5a745b85893aa0c2212197b744b683cc5a56054d#diff-5a97b47bb80da436791a1c2f5a6e7f6e0a8cf8d360832517d3039a7a244343cf)).
-
 ## 3 décembre 2026
 
 ### Ajouté
