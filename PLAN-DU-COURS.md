@@ -753,8 +753,9 @@ Engineer) quelque part dans le cours (probablement module 5 ou module 1)
 - Le projet, sous-section « Choisir sa pile » : la notion de pile
   technologique (*stack*), et l'applet
   « Choisir sa pile » (`static/html/applets/pile.html`, données dans
-  `pile-donnees.js`) : un arbre inversé de sept niveaux (langage, framework,
-  stockage, base de données, rendu, interface, hébergement), un compteur des
+  `pile-donnees.js`) : un arbre inversé de huit niveaux (langage, framework,
+  stockage, base de données, rendu, interface, composants et style,
+  hébergement), un compteur des
   piles encore possibles, la raison de chaque option fermée, et un bilan des
   décisions qui mériteraient un ADR (lien vers le module 4)
 
