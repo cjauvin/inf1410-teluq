@@ -211,7 +211,7 @@ const ETAPES = [
     question: "Où l'application tourne-t-elle ?",
     court: "Hébergement",
     cote: "infrastructure",
-    vedettes: ["render", "vercel", "aws", "ovhcloud"],
+    vedettes: ["render", "vercel", "aws", "ovhcloud", "digitalocean"],
     options: [
       { id: "render", nom: "Render", note: "2019. Une plateforme qui déploie un dépôt GitHub à chaque push, presque sans configuration." },
       { id: "railway", nom: "Railway", note: "2020. Même idée, avec la base de données à côté, en quelques clics." },
@@ -224,7 +224,7 @@ const ETAPES = [
       { id: "gcp", nom: "Google Cloud", note: "Google, 2008 avec App Engine. Cloud Run y déploie un conteneur en une commande." },
       { id: "azure", nom: "Microsoft Azure", court: "Azure", note: "Microsoft, 2010. Le compagnon naturel de .NET et des entreprises clientes de Microsoft." },
       { id: "ovhcloud", nom: "OVHcloud", note: "Octave Klaba, Roubaix, 1999. Son centre de données de Beauharnois, au Québec, garde les données au Canada." },
-      { id: "digitalocean", nom: "DigitalOcean", note: "2011. Les machines virtuelles simples et bon marché qui ont séduit les développeurs." },
+      { id: "digitalocean", nom: "DigitalOcean", note: "Ben et Moisey Uretsky, 2012. Ses « droplets », des machines virtuelles simples et bon marché, ont séduit les développeurs. Une région à Toronto." },
       { id: "hetzner", nom: "Hetzner", note: "Allemagne, 1997. Des serveurs à des prix qui défient les grands nuages." },
       { id: "kubernetes", nom: "Kubernetes géré", court: "Kubernetes", note: "EKS, GKE, AKS… Puissant, et presque toujours démesuré pour un premier projet (module 5)." },
       { id: "maison-serveur", nom: "Un serveur à la maison", court: "Serveur maison", note: "Un vieux portable ou un Raspberry Pi derrière la box internet. On apprend énormément, à ses risques." },
