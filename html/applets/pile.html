@@ -418,8 +418,9 @@ function dessinerBilan() {
 function auHasard() {
   chemin = []; avancer();
   while (chemin.length < NIV.length) {
-    const n = niveau(chemin.length);
-    chemin.push({ et: n.e.id, id: n.dispo[Math.floor(Math.random() * n.dispo.length)].id, mode: "lecteur" });
+    // On tire parmi les options dessinées, celles qu'un lecteur pourrait cliquer.
+    const n = niveau(chemin.length), vivants = n.montres.filter(x => x.etat === "vivant");
+    chemin.push({ et: n.e.id, id: vivants[Math.floor(Math.random() * vivants.length)].o.id, mode: "lecteur" });
     avancer();
   }
   messageFixe = null; dessiner();
